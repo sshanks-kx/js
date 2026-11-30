@@ -146,6 +146,14 @@ npm run --silent bench -- --filter '^serialize:' --time 2000 --json > candidate.
 
 Run the baseline and candidate several times on the same machine with the same Node.js version and options. Alternate the run order and compare the median of the reported ns/op for each case. Lower ns/op is faster. A difference that varies across runs can come from JIT compilation, garbage collection, or system load.
 
+The following is an example of running the baseline, then running an altered version, before running a comparison to present how much an improvement was achieved.
+
+```sh
+npm run --silent bench -- --codec ../kdb-js-baseline/c.js --time 2000 --json > baseline.json
+npm run --silent bench --  --time 2000 --json > candidate.json
+npm run --silent bench:compare -- baseline.json candidate.json
+```
+
 ## GitHub Actions and SonarQube Cloud
 
 CI builds and tests pull requests targeting `main`, pushes to `main` (including merges), published GitHub Releases, and manual runs. The Node.js 24 job uploads the `coverage` artifact. The workflow checks that `npm pack` succeeds after the matrix passes. Published releases also have an `npm-package` workflow artifact containing the installable tarball.
