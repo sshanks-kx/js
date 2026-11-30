@@ -134,6 +134,14 @@ To enable SonarQube Cloud for the new repository, import the GitHub repository i
 
 When configured, the Node.js 24 job sends coverage and analysis for `main` and same-repository pull requests other than Dependabot runs. Fork pull requests still build, test, and generate coverage without repository secrets. Release tags generate their own coverage and package artifacts while SonarQube Cloud tracks branches and pull requests. See [SonarQube Cloud's JavaScript coverage setup](https://docs.sonarsource.com/sonarqube-cloud/enriching/test-coverage/javascript-typescript-test-coverage/).
 
+## Version and release
+
+`package.json` holds the JavaScript package version, independent of the kdb+ server version. `npm pack` uses that version in the package metadata and tarball filename. For example, the tag `v0.1.0` builds `kdb-js-0.1.0.tgz`.
+
+For a new version, run `npm version patch --no-git-tag-version` for a patch bump, or replace `patch` with `minor`, `major`, or an explicit version. Commit both `package.json` and `package-lock.json` and merge the version bump into `main`. Tag that commit with the matching version, such as `v0.1.1`, push the tag, and publish a GitHub Release from it.
+
+The release workflow accepts matching tags with or without a leading `v` and fails before packaging if the tag and package version differ.
+
 ## License and origin
 
 Apache-2.0. The codec comes from [KxSystems/kdb at commit `1daebf7`](https://github.com/KxSystems/kdb/blob/1daebf73349199b1318649fc2c5656cab2b4a7f2/c/c.js). See [LICENSE](LICENSE).

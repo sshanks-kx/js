@@ -73,6 +73,19 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
+      - name: Check release tag matches npm version
+        if: github.event_name == 'release'
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          node <<'NODE'
+          const { version } = require('./package.json');
+          const tag = process.env.RELEASE_TAG;
+          if (tag !== version && tag !== `v${version}`) {
+            console.error(`Release tag "${tag}" must match package.json version "${version}" (with an optional "v" prefix).`);
+            process.exitCode = 1;
+          }
+          NODE
       - run: npm pack
       - name: Upload release package
         if: github.event_name == 'release'
