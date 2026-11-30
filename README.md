@@ -125,11 +125,16 @@ Run `npm ci` and then `npm run bench`. The [Tinybench](https://github.com/tinyli
 
 Input construction, warmup, and result checks are outside the timed measurements. Deserialization uses the same prebuilt `ArrayBuffer` frames for every revision. Small cases time batches of calls to reduce timer overhead. The table reports mean nanoseconds and operations per second per codec call. The sample count is the number of timed batches.
 
-From your candidate checkout, compare against a baseline commit using the same benchmark runner. This example uses `main` as the baseline.
-
+From your candidate checkout, compare against a baseline commit using the same benchmark runner. This example uses `main` branch as the baseline. Creates a sibling directory containing the commit your local `main` branch currently points to. `--detach` pins the new checkout to that commit, so it stays there if main moves. Your current checkout and any uncommitted edits stay in place.
 ```sh
 git worktree add --detach ../kdb-js-baseline main
+```
+Runs `bench/codec.mjs` from your current checkout, loading serialize and deserialize from the baseline copy of `c.js`. The standalone `--` tells npm to pass `--codec` and its value to the benchmark script.
+```sh
 npm run bench -- --codec ../kdb-js-baseline/c.js
+```
+Runs the same script with the same inputs, this time loading `c.js` from your current checkout, including any uncommitted edits.
+```sh
 npm run bench
 ```
 
