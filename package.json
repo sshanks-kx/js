@@ -17,7 +17,8 @@
     "prepack": "npm run build",
     "test": "node --test",
     "test:coverage": "c8 node --test",
-    "bench": "node bench/codec.mjs"
+    "bench": "node bench/codec.mjs",
+    "bench:compare": "node bench/compare.mjs"
   },
   "devDependencies": {
     "c8": "^9.1.0",
