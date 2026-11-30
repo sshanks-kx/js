@@ -16,10 +16,12 @@
     "build": "node --check c.js",
     "prepack": "npm run build",
     "test": "node --test",
-    "test:coverage": "c8 node --test"
+    "test:coverage": "c8 node --test",
+    "bench": "node bench/codec.mjs"
   },
   "devDependencies": {
-    "c8": "^12.0.0"
+    "c8": "^12.0.0",
+    "tinybench": "^6.2.5"
   },
   "c8": {
     "all": true,
