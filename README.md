@@ -119,6 +119,28 @@ npm pack               # build and create the npm archive
 
 The tests run without q, a network connection, or a browser. They include exact IPC byte checks, round trips, a classic browser script test, and reference fixtures generated independently with KX's Java API. After a coverage run, open `coverage/lcov-report/index.html` for the HTML report. The LCOV file is `coverage/lcov.info`.
 
+## Benchmark codec changes
+
+Run `npm ci` and then `npm run bench`. The [Tinybench](https://github.com/tinylibs/tinybench) suite measures `serialize` and `deserialize` separately. Cases cover a float atom, a small dictionary, ASCII and UTF-8 text, and a general list of 10,000 numbers. Deserialization also covers a q float vector, a 4,096-row q table, and a compressed IPC frame.
+
+Input construction, warmup, and result checks are outside the timed measurements. Deserialization uses the same prebuilt `ArrayBuffer` frames for every revision. Small cases time batches of calls to reduce timer overhead. The table reports mean nanoseconds and operations per second per codec call. The sample count is the number of timed batches.
+
+From your candidate checkout, compare against a baseline commit using the same benchmark runner. This example uses `main` as the baseline.
+
+```sh
+git worktree add --detach ../kdb-js-baseline main
+npm run bench -- --codec ../kdb-js-baseline/c.js
+npm run bench
+```
+
+Use `--filter` to focus on one kind of input or operation, and `--time` to increase the measurement duration per case. For example, to collect JSON for only the serialize cases:
+
+```sh
+npm run --silent bench -- --filter '^serialize:' --time 2000 --json > candidate.json
+```
+
+Run the baseline and candidate several times on the same machine with the same Node.js version and options. Alternate the run order and compare the median of the reported ns/op for each case. Lower ns/op is faster. A difference that varies across runs can come from JIT compilation, garbage collection, or system load.
+
 ## GitHub Actions and SonarQube Cloud
 
 CI builds and tests pull requests targeting `main`, pushes to `main` (including merges), published GitHub Releases, and manual runs. The Node.js 24 job uploads the `coverage` artifact. The workflow checks that `npm pack` succeeds after the matrix passes. Published releases also have an `npm-package` workflow artifact containing the installable tarball.
